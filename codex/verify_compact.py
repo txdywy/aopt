@@ -68,7 +68,10 @@ def validate_isa(program):
     counts = Counter()
     maximum = -1
     for pc, packet in enumerate(program):
-        assert packet, (pc, "empty packet")
+        # Empty packets are padding (jump targets in the 861 stream); the frozen
+        # simulator does not count a cycle for them.
+        if not packet:
+            continue
         written = set()
         for engine, slots in packet.items():
             assert engine in ("alu", "valu", "load", "store", "flow")

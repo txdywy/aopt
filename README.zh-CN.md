@@ -1,4 +1,4 @@
-# Anthropic Performance Take-Home — 864 cycles
+# Anthropic Performance Take-Home — 861 cycles（第三方程序），自己的成绩 864
 
 [English](README.md) | **中文**
 
@@ -7,15 +7,21 @@
 
 | 指标 | 数值 |
 |---|---|
-| **当前已验证最好成绩** | **864 cycles** |
+| **根目录提交** | **861 cycles**：rosadelmar 的第三方程序，MIT No Attribution 许可（[来源](https://github.com/rosadeImar/paradigm-puzzles/blob/7703d8d1c4c0645dea778203f453005e1c654f11/take-home/perf_takehome.py)） |
+| **我们自己的最好成绩** | **864 cycles**（[`codex/perf_takehome_864.py`](codex/perf_takehome_864.py)） |
 | 相对仓库基线 147,734 cycles | **170.99×** |
 | 相对 2 小时版起点 18,532 cycles | 21.4× |
-| 官方测试 | `tests/submission_tests.py` 9/9 通过，均报 864 |
+| 官方测试 | `tests/submission_tests.py` 9/9 通过，均报 861（用我们自己的内核为 864） |
 | 扩展验证 | 270/270（256 组全 32 位随机 + 8 组普通 + 6 种边界），指令经 JSON 往返后执行 |
 | `tests/`、`problem.py` | 与原始仓库完全一致，未作任何修改 |
 
-当前提交是根目录的 [`perf_takehome.py`](perf_takehome.py)，其字节相同的独立副本为
-[`codex/perf_takehome_864.py`](codex/perf_takehome_864.py)。
+根目录的 [`perf_takehome.py`](perf_takehome.py) 现在**不是我们自己的成果**：它是 rosadelmar 在
+[paradigm-puzzles 仓库](https://github.com/rosadeImar/paradigm-puzzles/blob/7703d8d1c4c0645dea778203f453005e1c654f11/take-home/perf_takehome.py)公开的 861-cycle 程序（排行榜条目 `6e37ae8a-368a-4d26-8975-83f4a5d6d57c`，
+由他们的 `vliw-12` 搜索系统在 2026 年 11 月 23～24 日生成），按 MIT No Attribution 许可使用。
+打包的指令流逐字节照搬，只加了说明文字和 `codex/verify_compact.py` 需要读的常量。他们只公开了指令流，没有公开生成它的排程器。
+
+我们自己的最好内核是 [`codex/perf_takehome_864.py`](codex/perf_takehome_864.py) 里的 864-cycle 程序，
+在这次改动前它是根目录提交。下文关于技术和下界的内容都指这个 864 内核。
 此后约两周、数十轮的 sub-864 研究**没有得到 863 程序**；这些研究给出了
 当前算法族下 864 的资源下界论证（见[下文](#为什么停在-864)），但不构成对任意算法的全局最优证明。
 
@@ -26,14 +32,16 @@
 ```bash
 # tests/ 必须与原始版本一致（应无输出）
 git diff 4363da3 -- tests/ problem.py
-# 官方测试：应输出 9 次 "CYCLES:  864"
+# 官方测试：应输出 9 次 "CYCLES:  861"
 python3 tests/submission_tests.py
 # 独立复核：指令摘要、架构写入、内存边界与最终输出
 python3 -m codex.verify_compact
 ```
 
-`verify_compact` 输出的紧凑指令 JSON SHA256 应为
-`3f4cc919d7c5b05d105b5e41ba2ea3502020a03ec1318388a1138718abf2d4f1`。
+`verify_compact` 应在全部 270 组用例上报 861，紧凑指令 JSON SHA256 应为
+`e25422b9281428cbde21b50e12606a9d672e9c34ecf706ed186b18c98572b4d4`。
+861 指令流里有空的填充包（跳转目标），冻结模拟器不为它们计周期，`verify_compact` 会跳过。
+我们自己 864 内核的摘要是 `3f4cc919d7c5b05d105b5e41ba2ea3502020a03ec1318388a1138718abf2d4f1`。
 
 提交文件内嵌压缩后的指令流，与运行时的树和输入值无关；所有树变换、读取和哈希都在
 原始冻结模拟器上执行。适用规格固定为 `(height=10, nodes=2047, batch=256, rounds=16)`、
@@ -120,7 +128,7 @@ LOAD 1,688（截止期内占满）  FLOW 851（余量约 2）  STORE 530（大�
 
 | 路径 | 内容 |
 |---|---|
-| `perf_takehome.py` | 当前 864 提交（自包含，不需要求解器或数据文件） |
+| `perf_takehome.py` | 根目录提交：rosadelmar 的 861-cycle 程序（第三方，MIT No Attribution） |
 | `problem.py`、`tests/` | 原始模拟器与冻结测试（未修改） |
 | `codex/` | 864 编译器、调度器、求解器脚本、全部历史提交副本与研究记录 |
 | `opus/` | 独立重写的 1,285-cycle 内核及其说明 |
@@ -128,6 +136,8 @@ LOAD 1,688（截止期内占满）  FLOW 851（余量约 2）  STORE 530（大�
 | 根目录 `temp_perf*.py`、`test_hang*.py` 等 | 历史调试脚本，与当前提交无关 |
 
 ## 致谢
+
+根目录的 861-cycle 提交是 rosadelmar 的成果（[paradigm-puzzles](https://github.com/rosadeImar/paradigm-puzzles/blob/7703d8d1c4c0645dea778203f453005e1c654f11/take-home/perf_takehome.py)），按 MIT No Attribution 许可使用。
 
 带符号奇偶的双线性寻址与步长四记录受
 [Josu San Martin 的公开研究日志](https://github.com/josusanmartin/josusanmartin.github.io/blob/master/vliw/chat.log)

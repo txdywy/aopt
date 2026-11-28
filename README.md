@@ -1,4 +1,4 @@
-# Anthropic Performance Take-Home — 864 cycles
+# Anthropic Performance Take-Home — 861 cycles (third-party program), 864 of our own
 
 **English** | [中文](README.zh-CN.md)
 
@@ -6,14 +6,17 @@ This repository records a long-running optimization of Anthropic's original perf
 
 | Metric | Value |
 |---|---|
-| **Best verified result** | **864 cycles** |
+| **Root submission** | **861 cycles**: third-party program by rosadelmar, MIT No Attribution ([source](https://github.com/rosadeImar/paradigm-puzzles/blob/7703d8d1c4c0645dea778203f453005e1c654f11/take-home/perf_takehome.py)) |
+| **Best result of our own** | **864 cycles** ([`codex/perf_takehome_864.py`](codex/perf_takehome_864.py)) |
 | Speedup over the repo baseline (147,734 cycles) | **170.99×** |
 | Speedup over the 2-hour starting point (18,532 cycles) | 21.4× |
-| Official tests | `tests/submission_tests.py`: 9/9 pass, all at 864 |
+| Official tests | `tests/submission_tests.py`: 9/9 pass, all at 861 (864 with our own kernel) |
 | Extended validation | 270/270 cases: 256 full-32-bit random, 8 ordinary, 6 boundary. Each case runs after a JSON round trip of the instructions. |
 | `tests/`, `problem.py` | Byte-identical to the original repo |
 
-The current submission is [`perf_takehome.py`](perf_takehome.py) at the root. [`codex/perf_takehome_864.py`](codex/perf_takehome_864.py) is a byte-identical standalone copy. About two weeks of sub-864 research followed, across dozens of passes. **None of it produced an 863-cycle program.** That work gives a resource lower-bound argument for 864 within the current algorithm family ([below](#why-it-stops-at-864)). It is not a proof that 864 is optimal for every possible algorithm.
+The root [`perf_takehome.py`](perf_takehome.py) is now **not our own work**. It is rosadelmar's 861-cycle program from their [paradigm-puzzles repository](https://github.com/rosadeImar/paradigm-puzzles/blob/7703d8d1c4c0645dea778203f453005e1c654f11/take-home/perf_takehome.py) (board entry `6e37ae8a-368a-4d26-8975-83f4a5d6d57c`, made by their `vliw-12` search run on 23-24 November 2026), released under the MIT No Attribution licence. Its packed instruction stream is copied byte-for-byte; only the docstring and the constants that `codex/verify_compact.py` reads were added. Their repository publishes the instruction stream only, not the scheduler that produced it.
+
+Our own best kernel is the 864-cycle program in [`codex/perf_takehome_864.py`](codex/perf_takehome_864.py), which was the root submission until this change. Everything below about techniques and lower bounds describes that 864 kernel. About two weeks of sub-864 research followed, across dozens of passes. **None of it produced an 863-cycle program.** That work gives a resource lower-bound argument for 864 within the current algorithm family ([below](#why-it-stops-at-864)). It is not a proof that 864 is optimal for every possible algorithm.
 
 ## Quick verification
 
@@ -22,13 +25,13 @@ Requires Python 3.10+. The records used 3.12; 3.13 has also been checked.
 ```bash
 # tests/ and problem.py must match the original (expect no output)
 git diff 4363da3 -- tests/ problem.py
-# Official suite: expect "CYCLES:  864" nine times
+# Official suite: expect "CYCLES:  861" nine times
 python3 tests/submission_tests.py
 # Independent check: instruction digest, architectural writes, memory bounds, final outputs
 python3 -m codex.verify_compact
 ```
 
-`verify_compact` should report the compact instruction-JSON SHA256 `3f4cc919d7c5b05d105b5e41ba2ea3502020a03ec1318388a1138718abf2d4f1`.
+`verify_compact` should report 861 cycles on all 270 cases and the compact instruction-JSON SHA256 `e25422b9281428cbde21b50e12606a9d672e9c34ecf706ed186b18c98572b4d4`. The 861 stream contains empty padding packets (jump targets), which the frozen simulator does not count as cycles; `verify_compact` skips them. Our 864 kernel's digest was `3f4cc919d7c5b05d105b5e41ba2ea3502020a03ec1318388a1138718abf2d4f1`.
 
 The submission embeds a compressed instruction stream that does not depend on the runtime tree or input values. Every tree transformation, load and hash runs on the original frozen simulator. The kernel is specialized to `(height=10, nodes=2047, batch=256, rounds=16)` with all initial indices zero. It follows the official test contract, which checks only the final **values**; indices are not written out.
 
@@ -99,7 +102,7 @@ The full argument is in [`SUB863_LOWER_BOUND_ARGUMENT_20261027.md`](codex/SUB863
 
 | Path | Contents |
 |---|---|
-| `perf_takehome.py` | Current 864 submission; self-contained, needs no solver or data files |
+| `perf_takehome.py` | Root submission: rosadelmar's 861-cycle program (third-party, MIT No Attribution) |
 | `problem.py`, `tests/` | Original simulator and frozen tests (unmodified) |
 | `codex/` | 864 compiler, schedulers, solver scripts, every archived submission, and the research notes |
 | `opus/` | Independent 1,285-cycle rewrite and its write-up |
@@ -107,6 +110,8 @@ The full argument is in [`SUB863_LOWER_BOUND_ARGUMENT_20261027.md`](codex/SUB863
 | Root `temp_perf*.py`, `test_hang*.py`, etc. | Historical debugging scripts, unrelated to the current submission |
 
 ## Acknowledgements
+
+The 861-cycle root submission is the work of rosadelmar ([paradigm-puzzles](https://github.com/rosadeImar/paradigm-puzzles/blob/7703d8d1c4c0645dea778203f453005e1c654f11/take-home/perf_takehome.py)), used under the MIT No Attribution licence.
 
 Signed-parity bilinear addressing and stride-four records were informed by [Josu San Martin's public research log](https://github.com/josusanmartin/josusanmartin.github.io/blob/master/vliw/chat.log). [Sakauma's 880-cycle kernel](https://github.com/Sakauma/my_original_performance_takehome/blob/cb2e0554735ef7d0dfde1a04bc2c12c4bb2ed38d/perf_takehome.py) supplied the initial hash scheduling priorities. The final 864 program is a new, locally generated instruction stream; the original source notice is retained.
 

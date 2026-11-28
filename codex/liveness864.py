@@ -3,7 +3,7 @@ import sys, random
 from collections import Counter, defaultdict
 sys.path.insert(0, '.'); sys.path.insert(0, 'tests')
 from frozen_problem import Machine, build_mem_image, Tree, Input
-from perf_takehome import KernelBuilder
+from codex.perf_takehome_864 import KernelBuilder
 
 kb = KernelBuilder(); kb.build_kernel(10, 2047, 256, 16); prog = kb.instrs
 VL = 8

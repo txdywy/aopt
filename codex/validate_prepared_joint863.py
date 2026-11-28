@@ -24,8 +24,9 @@ def main():
                        (open_magic,'codex/joint_prepared_division863_magic_open_20261029.json')]:
         assert value==json.loads(Path(path).read_text())
     log=args.regression_log.read_text().strip();assert 'Ran 118 tests' in log and log.endswith('OK')
-    protected={p:sha(p) for p in ['perf_takehome.py','codex/perf_takehome_864.py','codex/perf_takehome_865.py']}
-    assert protected['perf_takehome.py']==protected['codex/perf_takehome_864.py']=='98d0f4ce1ecae152378e31ddae70d52f0ed4cb6ace5b027ce191d4027346a884'
+    # The root perf_takehome.py is now the third-party 861 program; the 864 kernel lives in codex/.
+    protected={p:sha(p) for p in ['codex/perf_takehome_864.py','codex/perf_takehome_865.py']}
+    assert protected['codex/perf_takehome_864.py']=='98d0f4ce1ecae152378e31ddae70d52f0ed4cb6ace5b027ce191d4027346a884'
     assert protected['codex/perf_takehome_865.py']=='58ce2efca049a18ef343ba82ceaeb72fd74f638bd7c8bbc23a14e6e796d72f44'
     assert not subprocess.check_output(['git','diff','origin/main','--','tests/','problem.py'])
     sources=['README.md','SUB863_PREPARED_OPERANDS_20261029.md','audit_one_high_tail863.py',

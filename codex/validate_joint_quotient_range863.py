@@ -31,8 +31,8 @@ ARTIFACTS = ['codex/'+name for name in (
     'keyed_live_restore863_parallel_20261029.json.gz','keyed_live_restore863_parallel_refinement_20261029.json.gz',
     'keyed_live_restore863_refinement_20261029.json.gz','keyed_live_restore863_scout_20261029.json.gz',
     'keyed_live_restore863_single_input_replay_20261029.json','mixed_affine_restore863_normalized_20261029.json')]
-PROTECTED = {'perf_takehome.py':'98d0f4ce1ecae152378e31ddae70d52f0ed4cb6ace5b027ce191d4027346a884',
-    'codex/perf_takehome_864.py':'98d0f4ce1ecae152378e31ddae70d52f0ed4cb6ace5b027ce191d4027346a884',
+# The root perf_takehome.py is now the third-party 861 program; the 864 kernel lives in codex/.
+PROTECTED = {'codex/perf_takehome_864.py':'98d0f4ce1ecae152378e31ddae70d52f0ed4cb6ace5b027ce191d4027346a884',
     'codex/perf_takehome_865.py':'58ce2efca049a18ef343ba82ceaeb72fd74f638bd7c8bbc23a14e6e796d72f44'}
 
 
